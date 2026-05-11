@@ -1,0 +1,15 @@
+[Unit]
+Description=Daluyan V2 Frontend (Next.js)
+After=network.target daluyan-backend.service
+
+[Service]
+Type=simple
+User=sam
+WorkingDirectory=/home/sam/daluyan/frontend
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=5
+Environment=PORT=3000
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Daluyan V2 Backend (FastAPI)
+After=network.target
+
+[Service]
+Type=simple
+User=sam
+WorkingDirectory=/home/sam/daluyan/backend
+ExecStart=/home/sam/daluyan/backend/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+Environment=DALUYAN_DATA_DIR=/home/sam/daluyan-data
+
+[Install]
+WantedBy=multi-user.target
