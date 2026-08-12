@@ -19,14 +19,16 @@ Ingests **1 Hz multi-channel telemetry** (speed, motor power, RPM, SOC, GPS, BMS
 
 ## Architecture
 
-```
-Raw CSV (300–500 MB)  →  Polars parser (unwraps double-escaped JSON in response_raw)
-                      →  Trip segmentation state machine
-                         (3 kn arrival speed, 3 s arrival dwell, ≥90° heading reversal)
-                      →  DuckDB persistent store
-                         (files, segments, segment_statistics tables)
-                      →  FastAPI lifespan cache rehydration on boot
-                      →  REST API → Next.js dashboard
+```mermaid
+flowchart LR
+    CSV["Raw CSV<br/>300–500 MB<br/>double-escaped JSON"] --> Parser["Polars parser<br/>unwraps response_raw"]
+    Parser --> Seg["Trip segmentation<br/>state machine<br/>(3kn / 3s / ≥90° reversal)"]
+    Seg --> DuckDB[("DuckDB store<br/>files · segments ·<br/>segment_statistics")]
+    DuckDB --> Cache["FastAPI lifespan<br/>cache rehydration<br/>on boot"]
+    Cache --> API["REST API"]
+    API --> Dashboard["Next.js dashboard"]
+    Seg -.->|189 quarantined| Gate["19-check<br/>verification gate"]
+    Gate -.->|must pass| DuckDB
 ```
 
 ## Domain constants
